@@ -1,0 +1,78 @@
+# Personnel Management Application — Walkthrough
+
+## What Was Built
+
+A full-stack **Personnel Management Application** with 6 modules:
+
+| Module | Backend | Frontend |
+|--------|---------|----------|
+| **Dashboard** | [StatsController](file:///C:/Users/Dell/Desktop/P1/backend/src/main/java/com/personnel/controller/StatsController.java#9-24) → [StatsBusiness](file:///C:/Users/Dell/Desktop/P1/backend/src/main/java/com/personnel/business/StatsBusiness.java#14-51) | Animated stat cards |
+| **Employés** | Full CRUD + search | Table + modal form + search |
+| **Départements** | Full CRUD | Card grid + modal form |
+| **Pointage** | CRUD + date/employee filter | Table + date filter + modal |
+| **Congés** | CRUD + approve/reject | Table + approve/reject buttons |
+| **Projets** | CRUD + employee assignment | Cards + progress bars + team |
+
+---
+
+## Architecture
+
+```
+Controller → Business (Service) → Repository → MySQL
+    ↑                                              
+   DTO (data transfer objects)
+```
+
+Each layer uses **SLF4J logging** and **unit tests** (JUnit 5 + Mockito).
+
+---
+
+## Project Structure
+
+### Backend — [backend/](file:///C:/Users/Dell/Desktop/P1/backend)
+
+| Layer | Files |
+|-------|-------|
+| **Entities** | [Employee](file:///C:/Users/Dell/Desktop/P1/backend/src/main/java/com/personnel/entity/Employee.java#7-49), [Department](file:///C:/Users/Dell/Desktop/P1/backend/src/main/java/com/personnel/entity/Department.java#8-30), [Attendance](file:///C:/Users/Dell/Desktop/P1/frontend/src/app/models/models.ts#22-31), [LeaveRequest](file:///C:/Users/Dell/Desktop/P1/frontend/src/app/models/models.ts#32-42), [Project](file:///C:/Users/Dell/Desktop/P1/frontend/src/app/models/models.ts#43-54) |
+| **DTOs** | 7 classes including `ApiResponse<T>` and [StatsDTO](file:///C:/Users/Dell/Desktop/P1/backend/src/main/java/com/personnel/dto/StatsDTO.java#5-21) |
+| **Repositories** | 5 Spring Data JPA interfaces with custom queries |
+| **Business** | 6 service classes with logging |
+| **Controllers** | 6 REST controllers |
+| **Tests** | 4 test classes (Employee, Department, Leave, Project) |
+
+### Frontend — [frontend/](file:///C:/Users/Dell/Desktop/P1/frontend)
+
+| Area | Files |
+|------|-------|
+| **Models** | [models.ts](file:///C:/Users/Dell/Desktop/P1/frontend/src/app/models/models.ts) |
+| **Services** | 6 HTTP services |
+| **Pages** | Dashboard, Employees, Departments, Attendance, Leaves, Projects |
+| **Styles** | [styles.css](file:///C:/Users/Dell/Desktop/P1/frontend/src/styles.css) — design system |
+
+---
+
+## Verification
+
+- ✅ Angular build — **Success** (all 6 lazy-loaded components compiled)
+- ⏳ Backend build — requires `mvn` in PATH
+
+---
+
+## How to Run
+
+### 1. Database (MySQL)
+Ensure MySQL is running. The database `personnel_db` will be auto-created.
+
+### 2. Backend
+```bash
+cd C:\Users\Dell\Desktop\P1\backend
+mvn spring-boot:run
+# Runs on http://localhost:8080
+```
+
+### 3. Frontend
+```bash
+cd C:\Users\Dell\Desktop\P1\frontend
+ng serve
+# Runs on http://localhost:4200
+```

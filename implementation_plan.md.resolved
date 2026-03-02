@@ -1,0 +1,116 @@
+# Personnel Management Application — Implementation Plan
+
+Application de gestion du personnel avec **6 modules fonctionnels**, un backend Spring Boot (Controller → Business → DTO → Repository) et un frontend Angular professionnel.
+
+---
+
+## Modules Fonctionnels
+
+| # | Module | Description |
+|---|--------|-------------|
+| 1 | **Dashboard** | Statistiques en temps réel, graphiques, indicateurs clés |
+| 2 | **Employés** | CRUD complet, recherche, filtrage par département/statut |
+| 3 | **Départements** | CRUD, nombre d'employés par département |
+| 4 | **Pointage (Attendance)** | Enregistrement check-in/check-out, historique par employé |
+| 5 | **Congés (Leave)** | Demandes de congés, approbation, suivi des soldes |
+| 6 | **Projets** | Gestion de projets, affectation d'employés, suivi de progression |
+
+---
+
+## Proposed Changes
+
+### Backend — Spring Boot + Spring Data JPA
+
+#### Entities
+
+| Entity | Fields |
+|---|---|
+| **Employee** | id, firstName, lastName, email, phone, position, salary, hireDate, status (ACTIVE/INACTIVE/ON_LEAVE), department (FK) |
+| **Department** | id, name, description, employees (OneToMany) |
+| **Attendance** | id, employee (FK), checkIn, checkOut, date, status (PRESENT/ABSENT/LATE) |
+| **LeaveRequest** | id, employee (FK), startDate, endDate, type (ANNUAL/SICK/PERSONAL), reason, status (PENDING/APPROVED/REJECTED) |
+| **Project** | id, name, description, startDate, endDate, status (ACTIVE/COMPLETED/ON_HOLD), employees (ManyToMany) |
+
+#### REST API Endpoints
+
+| Method | Path | Description |
+|---|---|---|
+| **Employees** | | |
+| GET/POST | `/api/employees` | List / Create |
+| GET/PUT/DELETE | `/api/employees/{id}` | Get / Update / Delete |
+| GET | `/api/employees/search?q=` | Search |
+| **Departments** | | |
+| GET/POST | `/api/departments` | List / Create |
+| GET/PUT/DELETE | `/api/departments/{id}` | Get / Update / Delete |
+| **Attendance** | | |
+| GET/POST | `/api/attendances` | List / Record |
+| GET | `/api/attendances/employee/{id}` | History by employee |
+| **Leave Requests** | | |
+| GET/POST | `/api/leaves` | List / Create request |
+| PUT | `/api/leaves/{id}/approve` | Approve |
+| PUT | `/api/leaves/{id}/reject` | Reject |
+| **Projects** | | |
+| GET/POST | `/api/projects` | List / Create |
+| GET/PUT/DELETE | `/api/projects/{id}` | Get / Update / Delete |
+| POST | `/api/projects/{id}/assign/{empId}` | Assign employee |
+| **Dashboard** | | |
+| GET | `/api/stats` | All statistics |
+
+#### Architecture par module
+
+Chaque module suit le pattern : **Controller → Business → DTO → Repository**
+
+```
+src/main/java/com/personnel/
+├── config/          → CorsConfig
+├── entity/          → Employee, Department, Attendance, LeaveRequest, Project
+├── dto/             → EmployeeDTO, DepartmentDTO, AttendanceDTO, LeaveRequestDTO, ProjectDTO, ApiResponse, StatsDTO
+├── repository/      → interfaces Spring Data JPA
+├── business/        → logique métier + logging SLF4J
+├── controller/      → REST endpoints
+└── exception/       → GlobalExceptionHandler, ResourceNotFoundException
+```
+
+#### Tests & Logging
+
+- **Unit Tests** : JUnit 5 + Mockito sur les couches Business et Controller
+- **Logging** : SLF4J/Logback — fichier `logback-spring.xml` (console + fichier rotatif)
+
+---
+
+### Frontend — Angular
+
+#### Pages & Composants
+
+| Page | Fonctionnalités |
+|---|---|
+| **Dashboard** | Cards animées (total employés, départements, présences du jour, congés en attente), graphiques Chart.js |
+| **Employés** | Table avec recherche/filtre, modal formulaire, badge statut, export |
+| **Départements** | Table avec compteur employés, modal formulaire |
+| **Pointage** | Boutons check-in/out, table historique, filtres par date/employé |
+| **Congés** | Liste des demandes, badges statut (PENDING/APPROVED/REJECTED), formulaire demande, actions approve/reject |
+| **Projets** | Cards projets avec barre progression, modal formulaire, affectation employés |
+
+#### UI Design
+
+- Dark mode avec glassmorphism et dégradés
+- Sidebar navigation avec icônes SVG
+- Google Font **Inter** pour typographie pro
+- Micro-animations et transitions fluides
+- Toasts pour notifications succès/erreur
+
+---
+
+## Verification Plan
+
+### Automated Tests
+```bash
+cd C:\Users\Dell\Desktop\P1\backend
+mvn test
+```
+
+### Manual Verification
+1. Start backend: `mvn spring-boot:run` (port 8080)
+2. Start frontend: `ng serve` (port 4200)
+3. Tester chaque module CRUD via l'interface
+4. Vérifier les statistiques du dashboard
